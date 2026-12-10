@@ -3,7 +3,7 @@
 # Sourced by ../install.sh and (optionally) by ../steps/*.sh when
 # running a single step manually:
 #
-#   sudo bash -c '. lib/common.sh && . steps/12-julian-github.sh'
+#   sudo bash -c '. lib/common.sh && . steps/13-julian-github.sh'
 
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -32,7 +32,7 @@ APP_ROOT=/var/www/${APP_NAME}
 JULIAN_HOME=/home/julian
 JULIAN_SSH_KEY="${JULIAN_HOME}/.ssh/github"
 # GitHub account that owns the private repos this AMI clones (bpsd9-ssh,
-# etc.). Used by step 12 to verify gh is logged in as the right user.
+# etc.). Used by step 13 to verify gh is logged in as the right user.
 EXPECTED_GH_USER=jfiander
 PHUSION_KEYRING=/etc/apt/keyrings/phusion.gpg
 
@@ -52,11 +52,11 @@ install_stdin() {
 
 pkg_install() { nala install -y --no-install-recommends "$@"; }
 
-# If rbenv has already been installed (by step 8 or a previous run),
+# If rbenv has already been installed (by step 9 or a previous run),
 # put it on PATH so later steps can call rbenv/gem/bundle directly.
-# This is the difference that lets `sudo bash install.sh 9` work in
-# isolation: step 8 also does this, but a single-step invocation skips
-# step 8 entirely.
+# This is the difference that lets `sudo bash install.sh 10` work in
+# isolation: step 9 also does this, but a single-step invocation skips
+# step 9 entirely.
 if [[ -x ${RBENV_ROOT}/bin/rbenv ]]; then
   export RBENV_ROOT
   export PATH="${RBENV_ROOT}/bin:${RBENV_ROOT}/shims:${PATH}"
