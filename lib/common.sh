@@ -35,10 +35,6 @@ JULIAN_SSH_KEY="${JULIAN_HOME}/.ssh/github"
 # etc.). Used by step 12 to verify gh is logged in as the right user.
 EXPECTED_GH_USER=jfiander
 PHUSION_KEYRING=/etc/apt/keyrings/phusion.gpg
-# Phusion's Release.gpg signing keys. The `auto-software-signing-gpg-key.txt`
-# bundle has historically lagged behind rotations, so we also pull these by
-# ID from a public keyserver.
-PHUSION_KEY_IDS=(D870AB033FB45BD1 561F9B9CAC40B2F7)
 
 # Resolve the setup-repo root (parent of lib/) regardless of how the
 # caller invoked us.
