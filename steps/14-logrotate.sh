@@ -7,7 +7,7 @@ install -m 0775 -o julian -g julian "${OPS_DIR}/scripts/upload_log_file.sh" "${u
 touch "${upload_log}"
 chown julian:julian "${upload_log}"
 
-install -m 0644 /dev/stdin "/etc/logrotate.d/${APP_NAME}" <<EOF
+install_stdin -m 0644 "/etc/logrotate.d/${APP_NAME}" <<EOF
 ${APP_ROOT}/shared/log/*.log {
   daily
   missingok

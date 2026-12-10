@@ -17,7 +17,7 @@ Run on a clean Ubuntu instance to bake an AMI that can serve any environment
 - Redis (sidekiq backend)
 - nginx + Phusion Passenger from the official Phusion apt repo
 - System rbenv at `/opt/rbenv` (group-writable via `staff`) with Ruby
-  3.3.13 (global) and 4.0.9
+  4.0.10 (global)
 - Node.js 22 + Yarn (via corepack)
 - Templated `sidekiq@.service` systemd unit
 - GitHub CLI, an ed25519 SSH key for `julian`, and `julian`'s personal
@@ -25,7 +25,8 @@ Run on a clean Ubuntu instance to bake an AMI that can serve any environment
 - `jaws` symlink (`/usr/local/bin/jaws`) from the private
   `jfiander/bpsd9-ssh` repo
 - A 2 GB `/swapfile` (swappiness 10), as a memory cushion rather than
-  working memory
+  working memory. It's set up before the Ruby compiles, so a build on a
+  small instance can't run out of memory first
 
 The script is idempotent — re-run it after pulling updates.
 
@@ -91,7 +92,7 @@ Each numbered step lives in its own file under [`steps/`](steps/). Pass
 a step number or a name substring to run just that one:
 
 ```sh
-sudo bash install.sh 12          # only step 12 (julian's GitHub setup)
+sudo bash install.sh 13          # only step 13 (julian's GitHub setup)
 sudo bash install.sh nginx       # only the nginx step
 ```
 
@@ -106,7 +107,7 @@ without re-walking the earlier steps.
 | [`lib/common.sh`](lib/common.sh) | Shared constants, helpers, `pkg_install`, `step_*` |
 | [`steps/`](steps/) | One file per numbered step; each is sourced by the coordinator |
 | [`scripts/prepare-for-ami.sh`](scripts/prepare-for-ami.sh) | Pre-bake cleanup; run once before snapshotting |
-| [`scripts/upload_log_file.sh`](scripts/upload_log_file.sh) | Uploads rotated production logs to S3; step 13 installs it for logrotate |
+| [`scripts/upload_log_file.sh`](scripts/upload_log_file.sh) | Uploads rotated production logs to S3; step 14 installs it for logrotate |
 | [`nginx/bpsd9.conf`](nginx/bpsd9.conf) | nginx + Passenger site config (port 80; ALB terminates TLS) |
 | [`sidekiq@.service`](sidekiq@.service) | Templated systemd unit; instance name is the Rails env |
 | [`bash-env/`](bash-env/) | Files copied into `/home/julian/` (dotfiles supported) |

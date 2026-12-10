@@ -1,5 +1,5 @@
 # Harden sshd: keys only, no PAM password auth, no root login.
-install -m 0644 /dev/stdin /etc/ssh/sshd_config.d/99-bpsd9.conf <<'EOF'
+install_stdin -m 0644 /etc/ssh/sshd_config.d/99-bpsd9.conf <<'EOF'
 # Managed by install.sh — bpsd9 AMI hardening.
 #
 # UsePAM stays yes: with UsePAM no, sshd's allowed_user() rejects any

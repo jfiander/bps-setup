@@ -3,7 +3,7 @@
 # Sourced by ../install.sh and (optionally) by ../steps/*.sh when
 # running a single step manually:
 #
-#   sudo bash -c '. lib/common.sh && . steps/12-julian-github.sh'
+#   sudo bash -c '. lib/common.sh && . steps/13-julian-github.sh'
 
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -23,8 +23,8 @@ UBUNTU_CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
 # Path / version constants. Keep this list in sync with the rest of the
 # tree; step files only consume these, never redefine them.
 RBENV_ROOT=/opt/rbenv
-RUBY_VERSIONS=(3.3.13 4.0.9)
-RUBY_GLOBAL=3.3.13
+RUBY_VERSIONS=(4.0.10)
+RUBY_GLOBAL=4.0.10
 SWAP_SIZE=2G
 NODE_MAJOR=22
 APP_NAME=bpsd9
@@ -32,25 +32,45 @@ APP_ROOT=/var/www/${APP_NAME}
 JULIAN_HOME=/home/julian
 JULIAN_SSH_KEY="${JULIAN_HOME}/.ssh/github"
 # GitHub account that owns the private repos this AMI clones (bpsd9-ssh,
-# etc.). Used by step 12 to verify gh is logged in as the right user.
+# etc.). Used by step 13 to verify gh is logged in as the right user.
 EXPECTED_GH_USER=jfiander
 PHUSION_KEYRING=/etc/apt/keyrings/phusion.gpg
-# Phusion's Release.gpg signing keys. The `auto-software-signing-gpg-key.txt`
-# bundle has historically lagged behind rotations, so we also pull these by
-# ID from a public keyserver.
-PHUSION_KEY_IDS=(D870AB033FB45BD1 561F9B9CAC40B2F7)
 
 # Resolve the setup-repo root (parent of lib/) regardless of how the
 # caller invoked us.
 OPS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Ubuntu 26.04's uutils `install` fails `install ... /dev/stdin <dest>` when <dest> already exists,
+# so every re-run broke. Buffer stdin to a temp file first. Same as the USPS setup tree.
+install_stdin() {
+  local dest=${*: -1} tmp
+  tmp=$(mktemp)
+  cat >"${tmp}"
+  install "${@:1:$#-1}" "${tmp}" "${dest}" || { rm -f "${tmp}"; return 1; }
+  rm -f "${tmp}"
+}
+
+# Group-writable rbenv tree, so staff members (julian, deploy) can install gems and Rubies. Setgid on
+# DIRECTORIES ONLY, so new files inherit the staff group. A recursive setgid (g+s) would also flag
+# regular files: a setgid `ruby` binary runs with egid != gid, and Ruby then refuses `-r` ("no -r allowed
+# while running setgid") and ignores RUBYOPT, which breaks `bundle exec`. So: rwX for perms, setgid only
+# on dirs, and strip any stray setgid an earlier `chmod -R g+s` left on files. Steps 09 and 10 write
+# into the tree as root, whose umask leaves new files group-read-only, so each re-applies this when
+# done. Same as the USPS setup tree.
+rbenv_group_perms() {
+  chgrp -R staff "${RBENV_ROOT}"
+  chmod -R g+rwX "${RBENV_ROOT}"
+  find "${RBENV_ROOT}" -type d -exec chmod g+s {} +
+  find "${RBENV_ROOT}" -type f -perm -2000 -exec chmod g-s {} +
+}
+
 pkg_install() { nala install -y --no-install-recommends "$@"; }
 
-# If rbenv has already been installed (by step 8 or a previous run),
+# If rbenv has already been installed (by step 9 or a previous run),
 # put it on PATH so later steps can call rbenv/gem/bundle directly.
-# This is the difference that lets `sudo bash install.sh 9` work in
-# isolation: step 8 also does this, but a single-step invocation skips
-# step 8 entirely.
+# This is the difference that lets `sudo bash install.sh 10` work in
+# isolation: step 9 also does this, but a single-step invocation skips
+# step 9 entirely.
 if [[ -x ${RBENV_ROOT}/bin/rbenv ]]; then
   export RBENV_ROOT
   export PATH="${RBENV_ROOT}/bin:${RBENV_ROOT}/shims:${PATH}"

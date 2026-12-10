@@ -1,7 +1,7 @@
 # bash-env
 
 Files placed in this directory are copied into `/home/julian/` by
-[../install.sh](../install.sh) (step 12).
+[../install.sh](../install.sh) (step 13).
 
 Drop in whatever julian wants in `$HOME` — for example `.bashrc`,
 `.bash_profile`, `.bash_aliases`, `.inputrc`, `.gitconfig`. Dotfiles are

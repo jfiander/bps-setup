@@ -1,4 +1,4 @@
-# Ruby installs (3.3.13 global, 4.0.9 edge).
+# Ruby installs (4.0.10, global).
 # RubyGems 4.x and Bundler 4.x both require Ruby >= 3.2.
 # - For Ruby >= 3.2: update rubygems unbounded (latest 4.x), latest bundler.
 # - For Ruby < 3.2: leave rubygems alone (each version's last compatible
@@ -18,3 +18,4 @@ for v in "${RUBY_VERSIONS[@]}"; do
 done
 rbenv global "${RUBY_GLOBAL}"
 rbenv rehash
+rbenv_group_perms
