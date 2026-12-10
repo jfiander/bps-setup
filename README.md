@@ -17,7 +17,7 @@ Run on a clean Ubuntu instance to bake an AMI that can serve any environment
 - Redis (sidekiq backend)
 - nginx + Phusion Passenger from the official Phusion apt repo
 - System rbenv at `/opt/rbenv` (group-writable via `staff`) with Ruby
-  3.3.13 (global) and 4.0.9
+  4.0.10 (global)
 - Node.js 22 + Yarn (via corepack)
 - Templated `sidekiq@.service` systemd unit
 - GitHub CLI, an ed25519 SSH key for `julian`, and `julian`'s personal
