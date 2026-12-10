@@ -6,7 +6,7 @@
 ensure_user deploy nosudo
 ensure_user julian sudo
 
-install -m 0440 /dev/stdin /etc/sudoers.d/julian <<'EOF'
+install_stdin -m 0440 /etc/sudoers.d/julian <<'EOF'
 julian ALL=(ALL) NOPASSWD: ALL
 EOF
 visudo -cf /etc/sudoers.d/julian >/dev/null

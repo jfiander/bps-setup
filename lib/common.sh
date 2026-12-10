@@ -44,6 +44,16 @@ PHUSION_KEY_IDS=(D870AB033FB45BD1 561F9B9CAC40B2F7)
 # caller invoked us.
 OPS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# Ubuntu 26.04's uutils `install` fails `install ... /dev/stdin <dest>` when <dest> already exists,
+# so every re-run broke. Buffer stdin to a temp file first. Same as the USPS setup tree.
+install_stdin() {
+  local dest=${*: -1} tmp
+  tmp=$(mktemp)
+  cat >"${tmp}"
+  install "${@:1:$#-1}" "${tmp}" "${dest}" || { rm -f "${tmp}"; return 1; }
+  rm -f "${tmp}"
+}
+
 pkg_install() { nala install -y --no-install-recommends "$@"; }
 
 # If rbenv has already been installed (by step 8 or a previous run),

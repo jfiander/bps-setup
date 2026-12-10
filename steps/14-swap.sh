@@ -16,7 +16,7 @@ else
 fi
 grep -qE "^${SWAP_FILE}[[:space:]]" /etc/fstab || echo "${SWAP_FILE} none swap sw 0 0" >> /etc/fstab
 
-install -m 0644 /dev/stdin /etc/sysctl.d/99-swap.conf <<'EOF'
+install_stdin -m 0644 /etc/sysctl.d/99-swap.conf <<'EOF'
 # Managed by setup/install.sh: only swap under real memory pressure.
 vm.swappiness=10
 EOF

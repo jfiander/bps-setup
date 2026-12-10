@@ -13,7 +13,7 @@ chmod -R g+rwxs "${RBENV_ROOT}"
 usermod -aG staff julian
 usermod -aG staff deploy
 
-install -m 0644 /dev/stdin /etc/profile.d/rbenv.sh <<EOF
+install_stdin -m 0644 /etc/profile.d/rbenv.sh <<EOF
 export RBENV_ROOT=${RBENV_ROOT}
 export PATH=${RBENV_ROOT}/bin:${RBENV_ROOT}/shims:\$PATH
 EOF
