@@ -8,8 +8,7 @@ fi
 (cd "${RBENV_ROOT}" && git pull --ff-only) || true
 (cd "${RBENV_ROOT}/plugins/ruby-build" && git pull --ff-only) || true
 
-chgrp -R staff "${RBENV_ROOT}"
-chmod -R g+rwxs "${RBENV_ROOT}"
+rbenv_group_perms
 usermod -aG staff julian
 usermod -aG staff deploy
 

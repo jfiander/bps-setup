@@ -50,6 +50,20 @@ install_stdin() {
   rm -f "${tmp}"
 }
 
+# Group-writable rbenv tree, so staff members (julian, deploy) can install gems and Rubies. Setgid on
+# DIRECTORIES ONLY, so new files inherit the staff group. A recursive setgid (g+s) would also flag
+# regular files: a setgid `ruby` binary runs with egid != gid, and Ruby then refuses `-r` ("no -r allowed
+# while running setgid") and ignores RUBYOPT, which breaks `bundle exec`. So: rwX for perms, setgid only
+# on dirs, and strip any stray setgid an earlier `chmod -R g+s` left on files. Steps 09 and 10 write
+# into the tree as root, whose umask leaves new files group-read-only, so each re-applies this when
+# done. Same as the USPS setup tree.
+rbenv_group_perms() {
+  chgrp -R staff "${RBENV_ROOT}"
+  chmod -R g+rwX "${RBENV_ROOT}"
+  find "${RBENV_ROOT}" -type d -exec chmod g+s {} +
+  find "${RBENV_ROOT}" -type f -perm -2000 -exec chmod g-s {} +
+}
+
 pkg_install() { nala install -y --no-install-recommends "$@"; }
 
 # If rbenv has already been installed (by step 9 or a previous run),

@@ -18,3 +18,4 @@ for v in "${RUBY_VERSIONS[@]}"; do
 done
 rbenv global "${RUBY_GLOBAL}"
 rbenv rehash
+rbenv_group_perms
