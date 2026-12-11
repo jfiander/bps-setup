@@ -3,8 +3,8 @@
 # Pre-bake cleanup. Run on a known-good instance immediately before
 # stopping it and creating an AMI. Strips environment-specific state
 # (deployed app, host keys, machine-id, logs, shell history, cloud-init
-# state) so the resulting AMI is reusable for staging, production, or
-# production-green.
+# state, the Tailscale identity) so the resulting AMI is reusable for
+# staging, production, or production-green.
 #
 # Usage (logged in as julian):
 #   sudo bash ~/bps-setup/scripts/prepare-for-ami.sh
@@ -13,7 +13,7 @@
 
 SCRIPT_START=${SECONDS}
 SETUP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOTAL_STEPS=9
+TOTAL_STEPS=10
 
 . "${SETUP_ROOT}/lib/common.sh"
 
@@ -121,3 +121,13 @@ fi
 step_start "Clean apt caches"
 apt-get autoremove -y
 apt-get clean
+
+# 10. Tailscale: log out and drop this node's identity, so instances launched from the AMI don't
+#     share it. Last, because logging out ends any SSH session that came in over the tailnet; it runs
+#     detached, so it finishes even then.
+step_start "Log out of Tailscale and drop its state"
+if command -v tailscale >/dev/null; then
+  echo "If you're connected over Tailscale, this session ends now."
+  setsid -f bash -c 'tailscale logout; systemctl stop tailscaled; rm -f /var/lib/tailscale/tailscaled.state' \
+    >/dev/null 2>&1
+fi

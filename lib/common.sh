@@ -35,6 +35,7 @@ JULIAN_SSH_KEY="${JULIAN_HOME}/.ssh/github"
 # etc.). Used by step 13 to verify gh is logged in as the right user.
 EXPECTED_GH_USER=jfiander
 PHUSION_KEYRING=/etc/apt/keyrings/phusion.gpg
+TAILSCALE_KEYRING=/etc/apt/keyrings/tailscale.gpg
 
 # Resolve the setup-repo root (parent of lib/) regardless of how the
 # caller invoked us.

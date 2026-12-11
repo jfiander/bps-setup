@@ -14,6 +14,9 @@ Run on a clean Ubuntu instance to bake an AMI that can serve any environment
   Capistrano target; it stays in `webapp` so nothing that predates the
   switch breaks
 - Hardened sshd: pubkey only, no PAM/password auth, no root login
+- Tailscale, logged in to the BPS tailnet, for SSH and Capistrano. It runs
+  with `--accept-dns=false`, so the instance keeps the VPC resolver that RDS
+  and `internal.bpsd9.org` need
 - Redis (sidekiq backend)
 - nginx + Phusion Passenger from the official Phusion apt repo
 - System rbenv at `/opt/rbenv` (group-writable via `staff`) with Ruby
@@ -42,7 +45,7 @@ git clone https://github.com/jfiander/bps-setup.git ~/bps-setup
 sudo bash ~/bps-setup/install.sh
 ```
 
-The script is interactive at two points:
+The script is interactive at three points:
 
 1. **Paste an additional public key for julian (optional).** Right after
    the user is created, the script seeds
@@ -55,14 +58,19 @@ The script is interactive at two points:
    Follow the on-screen one-time code prompt. If you skip, the script
    falls back to printing the public key and pausing while you add it
    manually at <https://github.com/settings/ssh/new>.
+3. **Tailscale login.** The script asks for the instance's name on the
+   tailnet (such as `bps-production`), then `tailscale up` prints a URL to
+   open while signed in to the BPS tailnet. Leave the name blank to skip,
+   as when baking an AMI.
 
 ## After it finishes
 
 1. Open a second SSH session as `julian` to verify pubkey + sudo work
    **before logging out of `ubuntu`**.
-2. Bake the AMI.
-3. Launch a new instance, run `cap <stage> deploy` from your workstation.
-4. After the first deploy populates `/var/www/bpsd9/current`, enable the
+2. In the Tailscale admin console, disable key expiry for the new node.
+3. Bake the AMI.
+4. Launch a new instance, run `cap <stage> deploy` from your workstation.
+5. After the first deploy populates `/var/www/bpsd9/current`, enable the
    sidekiq unit per stage:
    ```sh
    sudo systemctl enable --now sidekiq@production
@@ -82,7 +90,9 @@ sudo bash ~/bps-setup/scripts/prepare-for-ami.sh
 It stops sidekiq, wipes `/var/www/bpsd9/{releases,current,repo,shared}`,
 clears shell histories + caches, resets cloud-init state, removes SSH
 host keys + machine-id (regenerated on first boot of derived instances),
-truncates logs, and removes the temporary `ubuntu` user. After it
+truncates logs, removes the temporary `ubuntu` user, and logs out of
+Tailscale, deleting the node's identity. That last step ends your session
+if you're connected over Tailscale. After it
 finishes, stop the instance and run `aws ec2 create-image` (i.e.
 `jaws ami staging` from the jumpbox).
 
