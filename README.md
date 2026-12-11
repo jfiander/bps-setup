@@ -35,8 +35,20 @@ The script is idempotent — re-run it after pulling updates.
 
 ## Run it
 
-From a fresh EC2 instance, logged in as the default `ubuntu` user with your
-key:
+There's no public SSH into the VPC, and no jump host. Reach a fresh
+instance through `bp`, over the BPS tailnet, using its private IP and the
+key you launched it with. The `bpsd9-web` security group accepts SSH from
+anywhere in the VPC:
+
+```sh
+ssh -J bp ubuntu@<private IP>
+```
+
+If no instance in the VPC is on the tailnet, add a temporary SSH rule for
+your own address to the new instance's security group instead, and remove
+it once setup has logged the instance in to Tailscale.
+
+On the fresh instance, logged in as the default `ubuntu` user:
 
 ```sh
 sudo apt-get update
@@ -94,7 +106,7 @@ truncates logs, removes the temporary `ubuntu` user, and logs out of
 Tailscale, deleting the node's identity. That last step ends your session
 if you're connected over Tailscale. After it
 finishes, stop the instance and run `aws ec2 create-image` (i.e.
-`jaws ami staging` from the jumpbox).
+`jaws ami staging` from your laptop, which has the `bps` AWS profile).
 
 ## Re-running a single step
 
